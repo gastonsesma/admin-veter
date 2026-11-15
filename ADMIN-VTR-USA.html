@@ -10,6 +10,12 @@
 :root{--bg:#F0F4F8;--surface:#fff;--border:#E2E8F0;--text:#1A202C;--t2:#4A5568;--t3:#94A3B8;--pri:#1D4ED8;--pri-d:#1e40af;--pri-l:#EFF6FF;--radius:8px;--rlg:12px;--shadow:0 1px 3px rgba(0,0,0,.07)}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
 header{background:#1D4ED8;color:#fff;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:12px;height:52px;position:sticky;top:0;z-index:10}
+.hdr-flags{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;gap:6px;align-items:center}
+.hdr-flag{display:block;width:26px;height:18px;border-radius:3px;overflow:hidden;opacity:.55;transition:opacity .15s,transform .15s;filter:grayscale(45%)}
+.hdr-flag:hover{opacity:1;filter:none;transform:scale(1.1)}
+.hdr-flag.cur{opacity:1;filter:none;pointer-events:none;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.hdr-flag img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:560px){.hdr-flags{right:8px;gap:4px}.hdr-flag{width:21px;height:14px}}
 nav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;justify-content:center;padding:10px 16px;gap:6px;overflow-x:auto;position:sticky;top:52px;z-index:9}
 nav button{background:none;border:1px solid transparent;border-radius:20px;color:var(--t2);cursor:pointer;font:13px/1 inherit;font-weight:500;padding:7px 18px;white-space:nowrap;transition:all .15s}
 nav button.on{background:#1D4ED8;border-color:#1D4ED8;color:#fff;font-weight:600}
@@ -88,6 +94,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
       <text x="2.5" y="10">★</text><text x="7.5" y="10">★</text><text x="12.5" y="10">★</text>
     </g>
   </svg>
+<div class="hdr-flags">
+  <a class="hdr-flag" href="ADMIN-VTR-ARG.html" onclick="return hdrNav(event,'ADMIN-VTR-ARG.html')" title="Argentina"><img src="https://flagcdn.com/ar.svg" alt="AR"></a>
+  <a class="hdr-flag" href="ADMIN-VTR-VZLA.html" onclick="return hdrNav(event,'ADMIN-VTR-VZLA.html')" title="Venezuela"><img src="https://flagcdn.com/ve.svg" alt="VE"></a>
+  <a class="hdr-flag" href="ADMIN-VTR-SMR.html" onclick="return hdrNav(event,'ADMIN-VTR-SMR.html')" title="San Marino"><img src="https://flagcdn.com/sm.svg" alt="SM"></a>
+  <a class="hdr-flag cur" href="ADMIN-VTR-USA.html" onclick="return false" title="USA"><img src="https://flagcdn.com/us.svg" alt="US"></a>
+</div>
 </header>
 
 <nav id="nav">
@@ -166,6 +178,16 @@ function pesoToUSD(pesos, fecha){
 // ── API ────────────────────────────────────────────────────────────────────
 // apiGet replaced by direct fetch in loadData
 
+
+// Navegación entre apps desde las banderas del header: guarda automáticamente
+// cualquier cliente/ingreso que esté tipeado (aunque no se haya tocado "✓ OK")
+// antes de saltar a la otra planilla, para no perderlo.
+async function hdrNav(ev,url){
+  ev.preventDefault();
+  try{await saveUsaConfig();}catch(e){}
+  location.href=url;
+  return false;
+}
 
 async function saveUsaConfig(){
   // Save clubes+tcHistory to ARG sheet
